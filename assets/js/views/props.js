@@ -141,7 +141,7 @@
   async function loadScores() {
     // Scheduled commits made with GITHUB_TOKEN do not rebuild GitHub Pages.
     const paths = ['assets/sloptotal.json'];
-    if (location.hostname === 'attomannen.github.io') {
+    if (['attomannen.github.io', 'antonbroman.com', 'www.antonbroman.com'].includes(location.hostname)) {
       paths.unshift('https://raw.githubusercontent.com/Attomannen/riksforande/main/assets/sloptotal.json');
     }
     for (const path of paths) {
