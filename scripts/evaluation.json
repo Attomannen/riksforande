@@ -1,0 +1,224 @@
+{
+  "trials": [
+    {
+      "lambda": 0.05,
+      "round": 1,
+      "recalls": [
+        0.6417910447761194,
+        0.625,
+        0.5909090909090909
+      ],
+      "objective": 0.646370420624152
+    },
+    {
+      "lambda": 0.05,
+      "round": 2,
+      "recalls": [
+        0.7164179104477612,
+        0.625,
+        0.6363636363636364
+      ],
+      "objective": 0.6884328358208954
+    },
+    {
+      "lambda": 0.05,
+      "round": 3,
+      "recalls": [
+        0.7164179104477612,
+        0.625,
+        0.6818181818181818
+      ],
+      "objective": 0.7025440976933514
+    },
+    {
+      "lambda": 0.05,
+      "round": 4,
+      "recalls": [
+        0.7014925373134329,
+        0.625,
+        0.7272727272727273
+      ],
+      "objective": 0.711680235187698
+    },
+    {
+      "lambda": 0.25,
+      "round": 1,
+      "recalls": [
+        0.5074626865671642,
+        0.5,
+        0.3181818181818182
+      ],
+      "objective": 0.49042288557213937
+    },
+    {
+      "lambda": 0.25,
+      "round": 2,
+      "recalls": [
+        0.6268656716417911,
+        0.5,
+        0.4090909090909091
+      ],
+      "objective": 0.554556761646314
+    },
+    {
+      "lambda": 0.25,
+      "round": 3,
+      "recalls": [
+        0.6417910447761194,
+        0.5,
+        0.45454545454545453
+      ],
+      "objective": 0.5766734509271823
+    },
+    {
+      "lambda": 0.25,
+      "round": 4,
+      "recalls": [
+        0.6865671641791045,
+        0.5,
+        0.5
+      ],
+      "objective": 0.601729986431479
+    },
+    {
+      "lambda": 1,
+      "round": 1,
+      "recalls": [
+        0.5074626865671642,
+        0.25,
+        0.18181818181818182
+      ],
+      "objective": 0.35319990954319314
+    },
+    {
+      "lambda": 1,
+      "round": 2,
+      "recalls": [
+        0.5074626865671642,
+        0.375,
+        0.18181818181818182
+      ],
+      "objective": 0.394538670284939
+    },
+    {
+      "lambda": 1,
+      "round": 3,
+      "recalls": [
+        0.5373134328358209,
+        0.375,
+        0.2727272727272727
+      ],
+      "objective": 0.4357417458163727
+    },
+    {
+      "lambda": 1,
+      "round": 4,
+      "recalls": [
+        0.5522388059701493,
+        0.375,
+        0.3181818181818182
+      ],
+      "objective": 0.45184305744007236
+    }
+  ],
+  "best": {
+    "lambda": 0.05,
+    "round": 4,
+    "recalls": [
+      0.7014925373134329,
+      0.625,
+      0.7272727272727273
+    ],
+    "objective": 0.711680235187698
+  },
+  "before": {
+    "testBills": 48,
+    "testPassages": 23571,
+    "historicalHits": 145,
+    "billsWithHits": 29,
+    "aiPassages": 151,
+    "aiHits": 3,
+    "auc": 0.5002338994965473,
+    "bySource": {
+      "original": {
+        "hits": 2,
+        "total": 10
+      },
+      "qwen": {
+        "hits": 1,
+        "total": 64
+      },
+      "Kolada": {
+        "hits": 0,
+        "total": 41
+      },
+      "Digg": {
+        "hits": 0,
+        "total": 20
+      },
+      "Nynäshamn": {
+        "hits": 0,
+        "total": 1
+      },
+      "Örebro (redigerad)": {
+        "hits": 0,
+        "total": 3
+      },
+      "SOU 2025:12": {
+        "hits": 0,
+        "total": 12
+      }
+    }
+  },
+  "report": {
+    "trainingBills": 252,
+    "trainingAI": 489,
+    "trainingBySource": [
+      374,
+      32,
+      83
+    ],
+    "calibrationBills": 47,
+    "testBills": 48,
+    "testPassages": 23571,
+    "historicalHits": 188,
+    "billsWithHits": 29,
+    "aiPassages": 151,
+    "aiHits": 84,
+    "auc": 0.9598367170793836,
+    "bySource": {
+      "original": {
+        "hits": 5,
+        "total": 10
+      },
+      "qwen": {
+        "hits": 43,
+        "total": 64
+      },
+      "Kolada": {
+        "hits": 28,
+        "total": 41
+      },
+      "Digg": {
+        "hits": 4,
+        "total": 20
+      },
+      "Nynäshamn": {
+        "hits": 0,
+        "total": 1
+      },
+      "Örebro (redigerad)": {
+        "hits": 1,
+        "total": 3
+      },
+      "SOU 2025:12": {
+        "hits": 3,
+        "total": 12
+      }
+    }
+  },
+  "matchedBudget": {
+    "historicalHits": 145,
+    "aiHits": 77
+  }
+}

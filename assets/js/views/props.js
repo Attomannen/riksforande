@@ -172,8 +172,16 @@
           row.hits > row.examples.length ? h('small.muted', 'De två första träffarna visas.') : null,
           h('details', { style: { margin: '12px 0' } },
             h('summary', 'Hur tillförlitligt är resultatet?'),
-            h('p', 'I testet fick ' + r.billsWithHits + ' av ' + r.testBills + ' propositioner från 2019–2021 minst en träff. Modellen hittade bara ' +
-              r.aiHits + ' av ' + r.aiPassages + ' AI-skrivna testavsnitt. Långa dokument har fler chanser att få träff.'),
+            h('p', 'Av ' + fmtNum(r.testPassages) + ' avsnitt i propositioner från 2019–2021 fick ' +
+              fmtNum(r.historicalHits) + ' träff. Det motsvarar ' + r.billsWithHits + ' av ' + r.testBills +
+              ' propositioner med minst en träff. Längre texter har fler chanser att få träff.'),
+            h('p', 'Modellen kände igen ' + r.aiHits + ' av ' + r.aiPassages +
+              ' testavsnitt med känt AI-ursprung. Så här fördelade sig träffarna mellan källorna.'),
+            r.bySource ? h('ul', Object.entries(r.bySource).map(([name, group]) =>
+              h('li', ({original:'Egna AI-exempel', qwen:'Qwen', Digg:'ChatGPT-svar i en rapport från Digg',
+                Kolada:'Kommunrapporter från Kolada', 'Nynäshamn':'Bilaga till kommunprotokoll i Nynäshamn'})[name] || name,
+                ' · ' + group.hits + ' av ' + group.total))) : null,
+            h('p', 'Testet omfattar olika texttyper, även redigerad AI-text. Det saknas bekräftade AI-skrivna propositioner i testet.'),
             h('p', 'Gränsen sattes vid den 99:e percentilen för historiska avsnitt från 2016–2018. En träff är ingen sannolikhet för AI.')),
           h('small.muted', 'Analyserad ' + fmtDate(row.date) + ' · ')) :
           h('p.muted', data ? 'Ingen språkanalys finns ännu.' : 'Analysen kunde inte hämtas.'),

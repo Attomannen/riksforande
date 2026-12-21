@@ -20,8 +20,8 @@ for (const [filter,key] of [['yes',id],['no','UNKNOWN']]) {
 import { analyze, blocks, features, score } from './model.mjs';
 const m = JSON.parse(readFileSync('scripts/model.json'));
 const controls = readFileSync('scripts/ai-test.txt','utf8').trim().split(/\r?\n/);
-assert.equal(controls.filter(t => score(m, features(t.split(' ').slice(0,60))) > m.threshold).length, m.report.aiHits);
-assert.equal(controls.length, m.report.aiPassages);
+assert.equal(controls.filter(t => score(m, features(t.split(' ').slice(0,60))) > m.threshold).length, m.report.bySource.original.hits);
+assert.equal(controls.length, m.report.bySource.original.total);
 const txt = controls[0].split(' ').slice(0,60).join(' ');
 const mixed = txt + ' ' + '123 '.repeat(60) + txt;
 const result = analyze(mixed, {...m, threshold:-Infinity});
@@ -36,3 +36,46 @@ assert.equal(years.filter(y=>y<=2015).length,m.report.trainingBills);
 assert.equal(years.filter(y=>y>=2019).length,m.report.testBills);
 assert.equal(years.length,m.report.trainingBills+m.report.calibrationBills+m.report.testBills);
 console.log('Views, coverage, historical split and AI controls passed');
+const readRows=name=>readFileSync('scripts/'+name+'.jsonl','utf8').trim().split(/\r?\n/).map(x=>JSON.parse(x));
+const history=JSON.parse(readFileSync('scripts/history.json'));
+const generated=readRows('generated');
+const sources=readRows('public-features');
+const sourceKeys=new Map();
+for(const entry of sources){
+  assert.ok(entry.url.startsWith('https://'));
+  assert.ok(!sourceKeys.has(entry.sha256)||sourceKeys.get(entry.sha256)===entry.split);
+  sourceKeys.set(entry.sha256,entry.split);
+  for(const x of entry.rows)assert.equal(x.length,m.weights.length);
+}
+assert.equal(sources.filter(e=>e.group==='Kolada').length,30);
+assert.equal(new Set(generated.map(g=>g.id)).size,generated.length);
+const seen=new Set();
+for(const {id,synthetic,passages} of generated){
+  assert.ok(history[id]&&synthetic);
+  for(const text of passages){
+    assert.equal(text.split(' ').length,60);
+    assert.ok(!seen.has(text));
+    seen.add(text);
+  }
+}
+const evaluation=JSON.parse(readFileSync('scripts/evaluation.json'));
+assert.equal(evaluation.trials.length,12);
+assert.equal(evaluation.best.objective,Math.max(...evaluation.trials.map(t=>t.objective)));
+assert.deepEqual(evaluation.report,m.report);
+assert.equal(m.report.bySource.qwen.total,generated.filter(r=>history[r.id]>=2019).flatMap(r=>r.passages).length);
+assert.equal(m.report.trainingBySource[0],generated.filter(r=>history[r.id]<=2015).flatMap(r=>r.passages).length);
+assert.equal(m.report.aiPassages,Object.values(m.report.bySource).reduce((n,r)=>n+r.total,0));
+assert.ok(m.report.historicalHits/m.report.testPassages<=.01);
+console.log('Dataset integrity, source separation and model report passed');
+const previous=JSON.parse(readFileSync('scripts/v1.json'));
+for(const [source,stats] of Object.entries(m.report.bySource)){
+  if(source==='original')continue;
+  const rows=source==='qwen'
+    ? generated.filter(g=>history[g.id]>=2019).flatMap(g=>g.passages.map(t=>features(t.split(' '))))
+    : sources.filter(s=>s.group===source&&s.split==='test').flatMap(s=>s.rows);
+  const hits=model=>rows.filter(x=>score(model,x)>model.threshold).length;
+  assert.equal(rows.length,stats.total);
+  assert.equal(hits(m),stats.hits);
+  assert.equal(hits(previous),evaluation.before.bySource[source].hits);
+}
+console.log('Reproduced held-out results for both classifiers');

@@ -1,3 +1,37 @@
+// Fixed before fitting. No document IDs, years or municipality names as inputs.
+const vocabulary = ('att som och i av för med eller en ett de den det är har ska skall bör får kan vid till om på när inte från enligt '+
+  'även därför genom detta dessa sådan sådana sig sin ett annat andra mer mellan ut finns också gäller denna bara under '+
+  'utan medan då där hur blir vara man men än vissa både samt eftersom innebär föreslår föreslås förslaget bedömer '+
+  'samtidigt viktigt viktig bättre säkerställa tydlig stärka bidra skapa öka förbättra syftar utveckling effektiv '+
+  'också bland behöver olika dock vidare så gäller inom del särskilt nya blir exempelvis upp över få redan endast nu gör '+
+  'vilket således skulle ska andra exempel skäl möjlighet lag bestämmelser regeringen').split(' ');
+const terms = new Map([...new Set(vocabulary)].map((s,i)=>[s,i]));
+const stems = [/ande$/, /ade$/, /en$/, /ar$/, /na$/, /het(er)?$/, /t$/, /lig[at]?$/, /ning(ar)?$/, /igt$/];
+function extended(tokens,words){
+  const n=words.length;
+  const counts=Array(terms.size).fill(0);
+  const lengths=[],pairs=new Set();
+  let total=0,squares=0,run=0;
+  for(let i=0;i<n;i++){
+    const w=words[i],k=terms.get(w);
+    if(k!==undefined)counts[k]++;
+    if(i)pairs.add(words[i-1]+' '+w);
+    total+=w.length;
+    squares+=w.length*w.length;
+  }
+  for(const token of tokens){
+    run++;
+    if(/[.!?]$/.test(token)){lengths.push(run);run=0}
+  }
+  if(run)lengths.push(run);
+  return [
+    total/n,Math.sqrt(Math.max(0,squares/n-(total/n)**2)),
+    Math.max(...lengths)/tokens.length,Math.min(...lengths)/tokens.length,
+    pairs.size/(n-1),
+    ...stems.map(re=>words.filter(w=>re.test(w)).length/n),
+    ...counts.map(k=>Math.min(k,4)/n)
+  ];
+}
 // Same preprocessing for reference, generated and production text.
 const groups = [
   'att som om när eftersom medan innan sedan',
@@ -22,7 +56,7 @@ export function features(tokens){
     rate(w=>/s$/.test(w)),rate(w=>/(ning|het|ande|else)(en|ar|er)?$/.test(w)),
     new Set(words).size/n,
     tokens.filter(w=>w.endsWith(',')).length/n,
-    tokens.filter(w=>/[.!?]$/.test(w)).length/n
+    tokens.filter(w=>/[.!?]$/.test(w)).length/n, ...extended(tokens,words)
   ];
 }
 export function blocks(text){
@@ -36,7 +70,9 @@ export function blocks(text){
   return {words:tokens.length,rows,tokens};
 }
 export function score(model,x){
-  return x.reduce((s,v,j)=>s+model.weights[j]*(v-model.mean[j])/model.sd[j],0);
+  let s=0;
+  for(let j=0;j<model.weights.length;j++)s+=model.weights[j]*(x[j]-model.mean[j])/model.sd[j];
+  return s;
 }
 export function analyze(text,m){
   const {words,rows,tokens}=blocks(text);

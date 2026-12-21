@@ -8,53 +8,63 @@ Data från [Riksdagens öppna data](https://data.riksdagen.se/). Tjänsten är i
 
 ## Språkanalys
 
-Riksförande jämför korta avsnitt med historiska propositioner och ett litet
-antal AI-skrivna exempel. **En träff säger inget säkert om vem som har skrivit
+Riksförande jämför korta avsnitt med historiska propositioner och AI-exempel. **En träff säger inget säkert om vem som har skrivit
 texten.** Även propositioner från tiden före ChatGPT får ofta träffar.
 Antalet träffar ökar med textens längd. Använd inte modellen för att bedöma
 enskilda personer eller rangordna departement.
 
-### Testresultat
+### Testresultat för version 2
 
-| Underlag | Resultat |
-| --- | --- |
-| Träning 2000–2015 | 252 propositioner, tio avsnitt per proposition, 16 AI-exempel |
-| Gränsvärde 2016–2018 | 47 propositioner, 99:e percentilen av avsnittens poäng |
-| Separat test 2019–2021 | 145 träffar av 23 571 avsnitt (0,62 %) |
-| Propositioner med minst en träff i testet | 29 av 48 |
-| Separat test med AI-skrivna avsnitt | 2 träffar av 10 |
+Båda modellerna prövades på samma 151 avsnitt med känt AI-ursprung
+och 23 571 avsnitt från 48 propositioner från 2019–2021. Historiska texter
+antas vara människoskrivna. Träffarna är inte en uppskattning av hur stor
+andel av dagens propositioner som skrivits med AI.
 
-Modellen missade åtta av tio AI-exempel. Historiska texter är en
-jämförelsegrupp med antaget mänskligt ursprung. De är inte individuellt
-verifierade. Avsnitt från samma dokument är heller inte oberoende.
-Alla syntetiska exempel skrevs av samma AI-assistent under utvecklingen.
-Testexemplen utgår från ämnen i testperioden. Resultaten säger mycket lite
-om andra modeller, blandat författarskap eller redigerade texter.
-De syntetiska exemplen är fiktiva och beskriver inte gällande rätt.
+| Testmaterial | Tidigare modell | Ny modell |
+| --- | ---: | ---: |
+| Alla AI-exempel, inklusive redigerad text | 3 av 151 (2,0 %) | 84 av 151 (55,6 %) |
+| Historiska avsnitt med träff | 145 (0,62 %) | 188 (0,80 %) |
+| Historiska propositioner med minst en träff | 29 av 48 | 29 av 48 |
+| Ursprungliga AI-kontroller | 2 av 10 | 5 av 10 |
+| Qwen på nya ämnen | 1 av 64 | 43 av 64 |
+| Kolada, tio andra kommuner | 0 av 41 | 28 av 41 |
+| ChatGPT-svar i en rapport från Digg | 0 av 20 | 4 av 20 |
+| ChatGPT-sammanfattningar i SOU 2025:12 | 0 av 12 | 3 av 12 |
+| Särskilt yttrande i Nynäshamn | 0 av 1 | 0 av 1 |
+| Redigerad sammanfattning från Region Örebro län | 0 av 3 | 1 av 3 |
+
+Vid en separat jämförelse med lika många historiska träffar (145) hittade
+den nya modellen 77 AI-avsnitt. Den gränsen användes bara för jämförelsen.
+
+**Modellen missar många AI-texter.** Qwen och Kolada står för 105 av 151
+testavsnitt och finns även i träningen med andra texter. På de återstående
+46 avsnitten blev det 13 träffar. Det finns inga bekräftat AI-skrivna
+propositioner i testet. Ett dokument kan få många träffar enbart på grund
+av språk, längd eller typ av text.
 
 ### Metod
 
-Ur [riksdagens öppna data](https://data.riksdagen.se/) väljs 16
-huvudpropositioner per kalenderår jämnt fördelade i en lista sorterad på
-dokument-id. Skrivelser och separat numrerade budgetdelar ingår inte.
-Dokument som saknar användbar HTML eller tio bedömbara avsnitt utgår.
-De 347 använda dokumenten finns i [urvalslistan](scripts/history.json).
-Årsgrupperna är åtskilda och varje dokument-id används en gång. Liknande
-formuleringar kan återkomma i flera lagförslag.
+Ur [riksdagens öppna data](https://data.riksdagen.se/) valdes 16
+huvudpropositioner per kalenderår 2000–2021, jämnt fördelade efter
+dokument-id. Efter bortfall återstod [347 dokument](scripts/history.json).
+252 användes vid träning, 47 vid kalibrering och 48 i sluttestet.
 
-Efter rensning av HTML delas hela texten i följd i block om 60 ord räknade
-efter blanksteg. Ett block måste ha minst 45 ord med bokstäver, minst 85 %
-sådana ord och minst ett ord som slutar med punkt, frågetecken eller
-utropstecken. Tabeller kan passera filtret och löptext kan falla bort.
-Bilder, separata bilagor och text som saknas i HTML omfattas inte.
-Exempel återges i rensad form och kan börja eller sluta mitt i en mening.
-Högst två träffar visas per proposition.
+Modellen tränades i fyra omgångar med successivt svårare historiska
+motexempel. Träningen använde 489 AI-avsnitt, varav 374 från lokal
+generering med Qwen, 32 från en AI-assistent och 83 från tydligt märkta
+sammanfattningar i Kolada. Inga omärkta moderna propositioner användes
+som facit. De syntetiska texterna är fiktiva och kan innehålla fel.
 
-En logistisk regression med klassbalansering och L2-regularisering använder
-17 stildrag, bland annat småord, ordlängd, ändelser, upprepning och
-skiljetecken. För varje AI-exempel används de första 60 orden. Modellen
-tränas från grunden utan externa detektorer. Den visar antalet avsnitt
-över det historiska gränsvärdet, aldrig en sannolikhet för AI-författarskap.
+Hela huvudhandlingens HTML delas in i avsnitt om 60 ord. Modellen kräver
+minst 45 ord med bokstäver, minst 85 % sådana ord och minst ett ord med
+avslutande punkt, frågetecken eller utropstecken. Tabeller kan passera
+filtret och löptext kan falla bort. Bilder och externa bilagor ingår inte.
+Högst två träffar visas i rensad form. Ett avsnitt kan börja och sluta
+mitt i en mening.
+
+Se [träningsmetod och ursprungskällor](scripts/TRAINING.md),
+[alla modellförsök](scripts/evaluation.json) och
+[källförteckning med härledda mått](scripts/public-features.jsonl).
 
 ### Kör lokalt
 
