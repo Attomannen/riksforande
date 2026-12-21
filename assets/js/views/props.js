@@ -140,31 +140,44 @@
 
   async function loadScores() {
     // Scheduled commits made with GITHUB_TOKEN do not rebuild GitHub Pages.
-    const paths = ['assets/copyleaks.json'];
+    const paths = ['assets/style-analysis.json'];
     if (['attomannen.github.io', 'antonbroman.com', 'www.antonbroman.com'].includes(location.hostname)) {
-      paths.unshift('https://raw.githubusercontent.com/Attomannen/riksforande/main/assets/copyleaks.json');
+      paths.unshift('https://raw.githubusercontent.com/Attomannen/riksforande/main/assets/style-analysis.json');
     }
     for (const path of paths) {
       try {
         const res = await fetch(path, { signal: AbortSignal.timeout(4500) });
-        if (res.ok) return await res.json();
+        if (res.ok) { const data = await res.json(); if (data?.bills && data.report) return data; }
       } catch { /* Try the bundled snapshot. */ }
     }
     return null;
   }
 
-  const warning = 'Copyleaks granskar den tillgängliga svenska HTML-texten. Andelen flaggade ord är en uppskattning. Lagtext, citat och standardformuleringar kan ge felutslag. Analysen bevisar inte vem som skrivit texten.';
-  const source = () => h('a', { href: 'https://docs.copyleaks.com/concepts/products/ai-detector-api' }, 'Copyleaks');
+  const warning = 'En träff betyder att språkstilen liknar våra AI-exempel. Även äldre propositioner ger träffar. Analysen kan inte avgöra vem som skrev texten eller om AI användes.';
+  const source = () => h('a', { href: 'https://github.com/Attomannen/riksforande#språkanalys' }, 'Metod och testresultat');
   function scorePanel(id) {
-    const panel = h('section.card', { style: { marginTop: '16px' } }, ui.loading('Hämtar textanalys…'));
-    loadScores().then(scores => {
-      const row = scores?.[id.toUpperCase()];
-      mount(panel, h('h2', 'Experimentell textanalys'),
-        h('p', warning),
-        row ? h('div', h('b', row.score.toLocaleString('sv', { maximumFractionDigits: 2 }) + ' % av orden flaggades som AI-genererade'),
-          h('p.muted', fmtNum(row.words) + ' ord · ' + row.parts + ' textdelar · ' + fmtDate(row.date))) :
-          h('p.muted', scores ? 'Ingen fulltextanalys finns ännu.' : 'Analysen kunde inte hämtas.'),
-        source(), ' · Svenska · Alla textdelar vägs efter antal ord');
+    const panel = h('section.card', { style: { marginTop: '16px' } }, ui.loading('Hämtar språkanalys…'));
+    loadScores().then(data => {
+      const row = data?.bills[id.toUpperCase()];
+      const r = data?.report;
+      mount(panel, h('h2', 'Språkanalys · försök'),
+        row ? h('div',
+          h('b', fmtNum(row.hits) + ' av ' + fmtNum(row.parts) + ' textavsnitt över gränsvärdet'),
+          h('p', warning),
+          h('p.muted', 'Modellen bedömde ' + fmtNum(row.covered) + ' av ' + fmtNum(row.words) +
+            ' ord i riksdagens HTML-text. Korta stycken och delar med många siffror kan falla bort.'),
+          row.examples.map(ex => h('details', { style: { marginBottom: '10px' } },
+            h('summary', 'Visa träff från ord ' + fmtNum(ex.start + 1)),
+            h('blockquote', { style: { margin: '10px 0', overflowWrap: 'anywhere' } }, ex.text))),
+          row.hits > row.examples.length ? h('small.muted', 'De två första träffarna visas.') : null,
+          h('details', { style: { margin: '12px 0' } },
+            h('summary', 'Hur tillförlitligt är resultatet?'),
+            h('p', 'I testet fick ' + r.billsWithHits + ' av ' + r.testBills + ' propositioner från 2019–2021 minst en träff. Modellen hittade bara ' +
+              r.aiHits + ' av ' + r.aiPassages + ' AI-skrivna testavsnitt. Långa dokument har fler chanser att få träff.'),
+            h('p', 'Gränsen sattes vid den 99:e percentilen för historiska avsnitt från 2016–2018. En träff är ingen sannolikhet för AI.')),
+          h('small.muted', 'Analyserad ' + fmtDate(row.date) + ' · ')) :
+          h('p.muted', data ? 'Ingen språkanalys finns ännu.' : 'Analysen kunde inte hämtas.'),
+        source());
     });
     return panel;
   }
@@ -178,7 +191,7 @@
         h('span.kind-tag', kindLabel(item.kind)),
         h('h3', { style: { flex: 1, minWidth: 0 } }, h('a', { href: `#/prop/${item.dokId}` }, item.title))),
       h('div.meta', h('span', shortRef(item)), h('span', item.dep), h('span', `Inlämnad ${fmtDate(item.date)}`)),
-      item.scan ? h('small.muted', item.scan.score.toLocaleString('sv', { maximumFractionDigits: 2 }) + ' % av orden flaggade av Copyleaks · osäker bedömning') : null,
+      item.scan ? h('small.muted', 'Språkanalys · ' + fmtNum(item.scan.parts) + ' avsnitt granskade') : null,
       h('div.stage', ui.stepper(stepsFor(item, st), st.step, { compact: true })),
       h('div.prop-facts',
         h('span.row', { style: { gap: '6px' } }, st.key === 'loading' ? h('span.spinner') : null, h('b', st.label)),
@@ -208,7 +221,7 @@
     if (!ctx.alive()) return;
 
     const items = all.map((p) => ({ ...p, info: null, bets: [], betInfo: null, key: norm(`${p.title} ${p.rm}:${p.nr} ${p.dep}`) }));
-    const scores = await scans;
+    const scores = (await scans)?.bills;
     if (!ctx.alive()) return;
     for (const item of items) {
       if (item.kind === 'prop') item.scan = scores?.[item.dokId.toUpperCase()];
@@ -228,8 +241,8 @@
       [['pending', 'Väntar på beslut'], ['done', 'Beslutade'], ['all', 'Alla'], ['archive', 'Äldre analyser']].map(([v, l]) => h('option', { value: v, selected: (q.get('status') || 'pending') === v }, l)));
     const kindSel = h('select', { 'aria-label': 'Typ' },
       [['prop', 'Propositioner'], ['skr', 'Skrivelser'], ['all', 'Propositioner och skrivelser']].map(([v, l]) => h('option', { value: v, selected: (q.get('typ') || 'prop') === v }, l)));
-    const scanSel = h('select', { 'aria-label': 'Textanalys', disabled: !scores },
-      [['', 'Alla analyser'], ['yes', 'Med fulltextanalys'], ['no', 'Utan analys']].map(([value, label]) =>
+    const scanSel = h('select', { 'aria-label': 'Språkanalys', disabled: !scores },
+      [['', 'Alla ärenden'], ['yes', 'Med språkanalys'], ['no', 'Utan analys']].map(([value, label]) =>
         h('option', { value, selected: !!scores && q.get('analys') === value }, label)));
     const stageSel = h('select', { 'aria-label': 'Steg' }, h('option', { value: '' }, 'Alla steg'),
       STAGE_FILTERS.map(([v, l]) => h('option', { value: v, selected: q.get('steg') === v }, l)));
@@ -288,8 +301,8 @@
     mount(body,
       tilesEl,
       h('details.card', { style: { marginBottom: '14px' } },
-        h('summary', scores ? 'Textanalys · ' + items.filter(x => x.scan).length + ' av ' +
-          items.filter(x => x.kind === 'prop').length + ' propositioner har fulltextanalys' : 'Textanalys kunde inte hämtas'),
+        h('summary', scores ? 'Språkanalys · ' + items.filter(x => x.scan).length + ' av ' +
+          items.filter(x => x.kind === 'prop').length + ' propositioner har språkanalys' : 'Språkanalys kunde inte hämtas'),
         h('p', warning), h('p', 'Öppna en proposition för att se resultatet. Välj Äldre analyser för tidigare riksmöten. ', source())),
       h('div.filters', search, statusSel, kindSel, scanSel, stageSel, depSel, sortSel, h('span.spacer'), countEl),
       statusEl,
