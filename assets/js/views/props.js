@@ -140,9 +140,9 @@
 
   async function loadScores() {
     // Scheduled commits made with GITHUB_TOKEN do not rebuild GitHub Pages.
-    const paths = ['assets/sloptotal.json'];
+    const paths = ['assets/copyleaks.json'];
     if (['attomannen.github.io', 'antonbroman.com', 'www.antonbroman.com'].includes(location.hostname)) {
-      paths.unshift('https://raw.githubusercontent.com/Attomannen/riksforande/main/assets/sloptotal.json');
+      paths.unshift('https://raw.githubusercontent.com/Attomannen/riksforande/main/assets/copyleaks.json');
     }
     for (const path of paths) {
       try {
@@ -153,19 +153,18 @@
     return null;
   }
 
-  const warning = 'SlopTotal saknar stöd för svenska. Råpoängen gäller ett utdrag och kan inte visa om AI har använts.';
-  const source = () => h('a', { href: 'https://sloptotal.com/detect/ai-detector-api/' }, 'SlopTotal');
+  const warning = 'Copyleaks granskar den tillgängliga svenska HTML-texten. Andelen flaggade ord är en uppskattning. Lagtext, citat och standardformuleringar kan ge felutslag. Analysen bevisar inte vem som skrivit texten.';
+  const source = () => h('a', { href: 'https://docs.copyleaks.com/concepts/products/ai-detector-api' }, 'Copyleaks');
   function scorePanel(id) {
     const panel = h('section.card', { style: { marginTop: '16px' } }, ui.loading('Hämtar textanalys…'));
     loadScores().then(scores => {
       const row = scores?.[id.toUpperCase()];
       mount(panel, h('h2', 'Experimentell textanalys'),
         h('p', warning),
-        row ? h('div', h('b', 'Råpoäng ' + row.score.toLocaleString('sv') + ' av 100'),
-          h('p.muted', 'Tecken ' + fmtNum(row.offset + 1) + '–' + fmtNum(row.offset + row.length) +
-            ' av ' + fmtNum(row.total) + ' i den rensade texten · ' + fmtDate(row.date))) :
-          h('p.muted', scores ? 'Inget utdrag har analyserats ännu.' : 'Analysen kunde inte hämtas.'),
-        source(), ' · Quick Score');
+        row ? h('div', h('b', row.score.toLocaleString('sv', { maximumFractionDigits: 2 }) + ' % av orden flaggades som AI-genererade'),
+          h('p.muted', fmtNum(row.words) + ' ord · ' + row.parts + ' textdelar · ' + fmtDate(row.date))) :
+          h('p.muted', scores ? 'Ingen fulltextanalys finns ännu.' : 'Analysen kunde inte hämtas.'),
+        source(), ' · Svenska · Alla textdelar vägs efter antal ord');
     });
     return panel;
   }
@@ -179,7 +178,7 @@
         h('span.kind-tag', kindLabel(item.kind)),
         h('h3', { style: { flex: 1, minWidth: 0 } }, h('a', { href: `#/prop/${item.dokId}` }, item.title))),
       h('div.meta', h('span', shortRef(item)), h('span', item.dep), h('span', `Inlämnad ${fmtDate(item.date)}`)),
-      item.scan ? h('small.muted', 'SlopTotal · Utdrag analyserat · Svenska stöds inte') : null,
+      item.scan ? h('small.muted', item.scan.score.toLocaleString('sv', { maximumFractionDigits: 2 }) + ' % av orden flaggade av Copyleaks · osäker bedömning') : null,
       h('div.stage', ui.stepper(stepsFor(item, st), st.step, { compact: true })),
       h('div.prop-facts',
         h('span.row', { style: { gap: '6px' } }, st.key === 'loading' ? h('span.spinner') : null, h('b', st.label)),
@@ -214,6 +213,11 @@
     for (const item of items) {
       if (item.kind === 'prop') item.scan = scores?.[item.dokId.toUpperCase()];
     }
+    const currentIds = new Set(items.map(x => x.dokId.toUpperCase()));
+    const archive = Object.entries(scores || {}).filter(([id]) => !currentIds.has(id)).map(([dokId, scan]) => ({
+      dokId, scan, title:scan.title, rm:scan.rm, nr:scan.nr, date:scan.submitted || '', kind:'prop',
+      key:norm(scan.title + ' ' + scan.rm + ':' + scan.nr), done:true
+    }));
     const pending = items.filter((x) => !x.done);
     const cards = new Map(); // item -> rendered card, so enriched items can be swapped in place
 
@@ -221,11 +225,11 @@
     const q = ctx.query;
     const search = h('input', { type: 'search', placeholder: 'Sök titel, nummer eller departement', value: q.get('q') || '', 'aria-label': 'Sök propositioner' });
     const statusSel = h('select', { 'aria-label': 'Status' },
-      [['pending', 'Väntar på beslut'], ['done', 'Beslutade'], ['all', 'Alla']].map(([v, l]) => h('option', { value: v, selected: (q.get('status') || 'pending') === v }, l)));
+      [['pending', 'Väntar på beslut'], ['done', 'Beslutade'], ['all', 'Alla'], ['archive', 'Äldre analyser']].map(([v, l]) => h('option', { value: v, selected: (q.get('status') || 'pending') === v }, l)));
     const kindSel = h('select', { 'aria-label': 'Typ' },
       [['prop', 'Propositioner'], ['skr', 'Skrivelser'], ['all', 'Propositioner och skrivelser']].map(([v, l]) => h('option', { value: v, selected: (q.get('typ') || 'prop') === v }, l)));
     const scanSel = h('select', { 'aria-label': 'Textanalys', disabled: !scores },
-      [['', 'Alla analyser'], ['yes', 'Med analyserat utdrag'], ['no', 'Utan analys']].map(([value, label]) =>
+      [['', 'Alla analyser'], ['yes', 'Med fulltextanalys'], ['no', 'Utan analys']].map(([value, label]) =>
         h('option', { value, selected: !!scores && q.get('analys') === value }, label)));
     const stageSel = h('select', { 'aria-label': 'Steg' }, h('option', { value: '' }, 'Alla steg'),
       STAGE_FILTERS.map(([v, l]) => h('option', { value: v, selected: q.get('steg') === v }, l)));
@@ -253,8 +257,8 @@
     const apply = () => {
       const term = norm(search.value.trim());
       const status = statusSel.value, kind = kindSel.value, stage = stageSel.value, dep = depSel.value;
-      let list = items.filter((x) =>
-        (status === 'all' || (status === 'done' ? x.done : !x.done)) &&
+      let list = (status === 'archive' ? archive : items).filter((x) =>
+        (status === 'archive' || status === 'all' || (status === 'done' ? x.done : !x.done)) &&
         (kind === 'all' || x.kind === kind) &&
         (!scanSel.value || (x.kind === 'prop' && !!x.scan === (scanSel.value === 'yes'))) &&
         (!term || x.key.includes(term)) &&
@@ -285,8 +289,8 @@
       tilesEl,
       h('details.card', { style: { marginBottom: '14px' } },
         h('summary', scores ? 'Textanalys · ' + items.filter(x => x.scan).length + ' av ' +
-          items.filter(x => x.kind === 'prop').length + ' propositioner har analyserade utdrag' : 'Textanalys kunde inte hämtas'),
-        h('p', warning), h('p', 'Öppna en proposition för att se resultatet. ', source())),
+          items.filter(x => x.kind === 'prop').length + ' propositioner har fulltextanalys' : 'Textanalys kunde inte hämtas'),
+        h('p', warning), h('p', 'Öppna en proposition för att se resultatet. Välj Äldre analyser för tidigare riksmöten. ', source())),
       h('div.filters', search, statusSel, kindSel, scanSel, stageSel, depSel, sortSel, h('span.spacer'), countEl),
       statusEl,
       listEl);

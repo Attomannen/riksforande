@@ -1,0 +1,32 @@
+name: Analysera propositioner med Copyleaks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+permissions:
+  contents: write
+concurrency: copyleaks
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/main' && vars.COPYLEAKS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/test-views.mjs
+      - run: node scripts/scan.mjs --live
+        env:
+          COPYLEAKS_EMAIL: ${{ secrets.COPYLEAKS_EMAIL }}
+          COPYLEAKS_KEY: ${{ secrets.COPYLEAKS_KEY }}
+          MAX_REQUESTS: ${{ vars.COPYLEAKS_MAX_REQUESTS }}
+      - if: always() && !cancelled()
+        run: |
+          git add assets/copyleaks.json scripts/progress.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Spara fulltextanalyser och delresultat'
+          git push

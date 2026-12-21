@@ -5,24 +5,34 @@ Följ hur varje riksdagsledamot röstar, partiernas linjer, avvikare och proposi
 **Öppna appen:** https://attomannen.github.io/riksforande/
 
 Data från [Riksdagens öppna data](https://data.riksdagen.se/). Tjänsten är inte kopplad till Sveriges riksdag.
-## Experimentell textanalys
 
-SlopTotal saknar kalibrering för svenska. Råpoängen är varken en sannolikhet
-eller bevis på AI-användning. Inga propositioner klassas som AI-skrivna.
+## Fulltextanalys på svenska
 
-GitHub Actions kör `node scripts/scan.mjs` dagligen (Node 24). Skriptet går
-igenom samma tre riksmöten som webbplatsen, nyast först, högst 20 nya
-propositioner per körning. Skrivelser och enskilda budgetkapitel utelämnas.
-Saknad eller för kort HTML prövas igen vid nästa körning. Befintliga resultat
-sparas per dokument-id. Ta bort posten för att göra om en analys.
+Kostnadsfri kontroll med Node 24. Kör `node scripts/test-views.mjs` och
+`node scripts/scan.mjs HE0334 HE0321 HE031`. Det andra kommandot hämtar
+offentliga dokument från riksdagen och uppskattar kostnaden utan att
+skicka text till Copyleaks.
 
-Från riksdagens HTML tas taggar, skript och stilblad bort och blanktecken
-slås ihop. Upp till 4 000 tecken från första träffen på ”Propositionens
-huvudsakliga innehåll” eller annars från början skickas till
-[SlopTotal](https://sloptotal.com/detect/ai-detector-api/) via /api/quick-score.
-Utdraget kan innehålla lagtext och tabeller. Tjänsten kan lagra inskickad text.
-Endast offentliga dokument används. Inga besökartexter skickas.
-Ange SLOPTOTAL_URL för egen server och LIMIT för annan körstorlek.
-Resultaten i assets/sloptotal.json hämtas från main med webbplatsens
-medföljande kopia som reserv. Vid ny publicering från källprojektet måste
-ändringarna i denna publiceringsgren bevaras.
+### Betald körning (avstängd från början)
+
+I GitHub under Settings → Secrets and variables → Actions lägger du till
+COPYLEAKS_EMAIL och COPYLEAKS_KEY som secrets. Ange COPYLEAKS_MAX_REQUESTS
+som ett positivt heltal bland variablerna. Sätt COPYLEAKS_ENABLED till true
+för att aktivera dagliga och manuella körningar på main. Ta bort variabeln
+för att stoppa nya körningar. Gränsen gäller antal anrop per körning, inte
+kostnad. Varje påbörjat block om 250 ord i varje textdel kostar en kredit.
+Se [Copyleaks](https://docs.copyleaks.com/concepts/products/ai-detector-api).
+Avbrutna körningar utan sparad commit kan orsaka ny debitering.
+
+Skriptet söker årsvis bakåt till 1867, hoppar över skrivelser och separata
+budgetkapitel och läser huvudhandlingens HTML. Bilder, externa bilagor och
+PDF-filer ingår inte. Ofullständig HTML eller OCR kan påverka resultatet.
+Dokument utan läsbar propositionstext loggas och prövas igen. Texten delas
+utan överlapp. Resultaten viktas efter antal ord och visas först när alla
+delar är klara. Procenttalet är ingen sannolikhet för AI-författarskap.
+
+Delresultat i scripts/progress.json återanvänds om texten är oförändrad.
+Färdiga analyser i assets/copyleaks.json sparas per dokument-id. Radera
+posten för att analysera en ändrad handling igen. Webbplatsen läser från
+main och använder den publicerade kopian som reserv. Bevara ändringarna
+vid ny publicering från källprojektet.
