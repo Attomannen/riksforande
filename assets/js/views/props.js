@@ -138,6 +138,37 @@
     return parties.map((p) => ui.partyBadge(p));
   }
 
+  async function loadScores() {
+    // Scheduled commits made with GITHUB_TOKEN do not rebuild GitHub Pages.
+    const paths = ['assets/sloptotal.json'];
+    if (location.hostname === 'attomannen.github.io') {
+      paths.unshift('https://raw.githubusercontent.com/Attomannen/riksforande/main/assets/sloptotal.json');
+    }
+    for (const path of paths) {
+      try {
+        const res = await fetch(path, { signal: AbortSignal.timeout(4500) });
+        if (res.ok) return await res.json();
+      } catch { /* Try the bundled snapshot. */ }
+    }
+    return null;
+  }
+
+  const warning = 'SlopTotal saknar stöd för svenska. Råpoängen gäller ett utdrag och kan inte visa om AI har använts.';
+  const source = () => h('a', { href: 'https://sloptotal.com/detect/ai-detector-api/' }, 'SlopTotal');
+  function scorePanel(id) {
+    const panel = h('section.card', { style: { marginTop: '16px' } }, ui.loading('Hämtar textanalys…'));
+    loadScores().then(scores => {
+      const row = scores?.[id.toUpperCase()];
+      mount(panel, h('h2', 'Experimentell textanalys'),
+        h('p', warning),
+        row ? h('div', h('b', 'Råpoäng ' + row.score.toLocaleString('sv') + ' av 100'),
+          h('p.muted', 'Tecken ' + fmtNum(row.offset + 1) + '–' + fmtNum(row.offset + row.length) +
+            ' av ' + fmtNum(row.total) + ' i den rensade texten · ' + fmtDate(row.date))) :
+          h('p.muted', scores ? 'Inget utdrag har analyserats ännu.' : 'Analysen kunde inte hämtas.'),
+        source(), ' · Quick Score');
+    });
+    return panel;
+  }
   function propCard(item) {
     const st = stageOf(item);
     const info = item.info;
@@ -148,6 +179,7 @@
         h('span.kind-tag', kindLabel(item.kind)),
         h('h3', { style: { flex: 1, minWidth: 0 } }, h('a', { href: `#/prop/${item.dokId}` }, item.title))),
       h('div.meta', h('span', shortRef(item)), h('span', item.dep), h('span', `Inlämnad ${fmtDate(item.date)}`)),
+      item.scan ? h('small.muted', 'SlopTotal · Utdrag analyserat · Svenska stöds inte') : null,
       h('div.stage', ui.stepper(stepsFor(item, st), st.step, { compact: true })),
       h('div.prop-facts',
         h('span.row', { style: { gap: '6px' } }, st.key === 'loading' ? h('span.spinner') : null, h('b', st.label)),
@@ -166,6 +198,7 @@
         h('p', 'Förslag från regeringen som har lämnats till riksdagen men ännu inte avgjorts i kammaren – och var i processen de befinner sig: motionstid, utskottsberedning, betänkande och beslut. Visar pågående ärenden oavsett valt riksmöte.'))),
       body);
 
+    const scans = loadScores();
     let all;
     try {
       all = await api.propositions((d, t) => { if (ctx.alive()) mount(body, ui.progress(d, t, 'Hämtar propositioner')); });
@@ -176,6 +209,11 @@
     if (!ctx.alive()) return;
 
     const items = all.map((p) => ({ ...p, info: null, bets: [], betInfo: null, key: norm(`${p.title} ${p.rm}:${p.nr} ${p.dep}`) }));
+    const scores = await scans;
+    if (!ctx.alive()) return;
+    for (const item of items) {
+      if (item.kind === 'prop') item.scan = scores?.[item.dokId.toUpperCase()];
+    }
     const pending = items.filter((x) => !x.done);
     const cards = new Map(); // item -> rendered card, so enriched items can be swapped in place
 
@@ -186,6 +224,9 @@
       [['pending', 'Väntar på beslut'], ['done', 'Beslutade'], ['all', 'Alla']].map(([v, l]) => h('option', { value: v, selected: (q.get('status') || 'pending') === v }, l)));
     const kindSel = h('select', { 'aria-label': 'Typ' },
       [['prop', 'Propositioner'], ['skr', 'Skrivelser'], ['all', 'Propositioner och skrivelser']].map(([v, l]) => h('option', { value: v, selected: (q.get('typ') || 'prop') === v }, l)));
+    const scanSel = h('select', { 'aria-label': 'Textanalys', disabled: !scores },
+      [['', 'Alla analyser'], ['yes', 'Med analyserat utdrag'], ['no', 'Utan analys']].map(([value, label]) =>
+        h('option', { value, selected: !!scores && q.get('analys') === value }, label)));
     const stageSel = h('select', { 'aria-label': 'Steg' }, h('option', { value: '' }, 'Alla steg'),
       STAGE_FILTERS.map(([v, l]) => h('option', { value: v, selected: q.get('steg') === v }, l)));
     const depSel = h('select', { 'aria-label': 'Departement' }, h('option', { value: '' }, 'Alla departement'),
@@ -215,6 +256,7 @@
       let list = items.filter((x) =>
         (status === 'all' || (status === 'done' ? x.done : !x.done)) &&
         (kind === 'all' || x.kind === kind) &&
+        (!scanSel.value || (x.kind === 'prop' && !!x.scan === (scanSel.value === 'yes'))) &&
         (!term || x.key.includes(term)) &&
         (!dep || x.dep === dep) &&
         (!stage || stageOf(x).key === stage));
@@ -230,17 +272,22 @@
       if (search.value.trim()) params.set('q', search.value.trim());
       if (status !== 'pending') params.set('status', status);
       if (kind !== 'prop') params.set('typ', kind);
+      if (scanSel.value) params.set('analys', scanSel.value);
       if (stage) params.set('steg', stage);
       if (dep) params.set('dep', dep);
       if (sort !== 'new') params.set('sort', sort);
       ctx.setQuery(params);
     };
     search.addEventListener('input', debounce(apply, 150));
-    [statusSel, kindSel, stageSel, depSel, sortSel].forEach((s) => s.addEventListener('change', apply));
+    [statusSel, kindSel, scanSel, stageSel, depSel, sortSel].forEach((s) => s.addEventListener('change', apply));
 
     mount(body,
       tilesEl,
-      h('div.filters', search, statusSel, kindSel, stageSel, depSel, sortSel, h('span.spacer'), countEl),
+      h('details.card', { style: { marginBottom: '14px' } },
+        h('summary', scores ? 'Textanalys · ' + items.filter(x => x.scan).length + ' av ' +
+          items.filter(x => x.kind === 'prop').length + ' propositioner har analyserade utdrag' : 'Textanalys kunde inte hämtas'),
+        h('p', warning), h('p', 'Öppna en proposition för att se resultatet. ', source())),
+      h('div.filters', search, statusSel, kindSel, scanSel, stageSel, depSel, sortSel, h('span.spacer'), countEl),
       statusEl,
       listEl);
     drawTiles();
@@ -343,6 +390,7 @@
           h('a.btn.primary', { href: matterHref }, st.key === 'done' ? 'Se beslutet och hur riksdagen röstade →' : 'Se det första beslutet och hur riksdagen röstade →')) : null,
         info.status ? h('p.muted', { style: { margin: '12px 0 0', fontSize: '.88rem' } }, `Status enligt riksdagen: ${info.status}`) : null),
 
+      kind === 'prop' ? scorePanel(dokId) : null,
       h('div.grid.two', { style: { marginTop: '16px' } },
         h('div.card',
           h('h2', 'Fakta'),
