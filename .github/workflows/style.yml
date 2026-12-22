@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/test-views.mjs
+      - run: node scripts/v5/test-ranking.mjs
+      - run: node scripts/v5/test.mjs
       - run: node scripts/scan.mjs
       - run: |
           git add assets/style-analysis.json

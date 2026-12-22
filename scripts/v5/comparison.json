@@ -1,0 +1,10 @@
+{
+  "negative": {
+    "hits": 88,
+    "total": 119
+  },
+  "positive": {
+    "hits": 32,
+    "total": 36
+  }
+}

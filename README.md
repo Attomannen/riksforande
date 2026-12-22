@@ -8,12 +8,13 @@ Data från [Riksdagens öppna data](https://data.riksdagen.se/). Tjänsten är i
 
 ## Språkanalys
 
-Riksförande jämför korta avsnitt med historiska propositioner och AI-exempel. **En träff säger inget säkert om vem som har skrivit
-texten.** Även propositioner från tiden före ChatGPT får ofta träffar.
-Antalet träffar ökar med textens längd. Använd inte modellen för att bedöma
-enskilda personer eller rangordna departement.
+På fliken [AI-analys](https://antonbroman.com/riksforande/#/ai) visas analyserade propositioner från 2023 och framåt. Uppgifter för tidigare år finns på respektive ärendesida när analysen är klar. Fliken använder ett separat urval av riksmöten och visar vilket datumintervall som finns i arkivet.
 
-### Testresultat för version 2
+V5 jämför tre intilliggande textavsnitt om 60 ord. En stilflagga betyder att minst ett sådant textparti passerar dokumentgränsen. Även bilagor och citerade texter kan ge utslag. [Metod, begränsningar och testresultat för v5](scripts/v5/README.md).
+
+Varje bedömbar proposition räknas en gång under partiet för Statsråd2 i riksdagens dokumentstatus. Statsråd1 visas också. Se [Regeringskansliets beskrivning av underskrifter](https://www.regeringen.se/contentassets/7332c211974841b5a22d914e72015f28/information-for-politiker-i-regeringskansliet.pdf#page=16). **Varken namnen eller analysen fastställer vem som författat texten eller om AI använts.** Rangordningen visar antal dokument med stilflaggor. Partier har olika många propositioner och partier utan underlag får ingen placering.
+
+### Tidigare testresultat för version 2
 
 Båda modellerna prövades på samma 151 avsnitt med känt AI-ursprung
 och 23 571 avsnitt från 48 propositioner från 2019–2021. Historiska texter
@@ -42,7 +43,7 @@ testavsnitt och finns även i träningen med andra texter. På de återstående
 propositioner i testet. Ett dokument kan få många träffar enbart på grund
 av språk, längd eller typ av text.
 
-### Metod
+### Tidigare metod för version 2
 
 Ur [riksdagens öppna data](https://data.riksdagen.se/) valdes 16
 huvudpropositioner per kalenderår 2000–2021, jämnt fördelade efter
@@ -71,7 +72,7 @@ Se [träningsmetod och ursprungskällor](scripts/TRAINING.md),
 Node.js 24 räcker. Kör kommandona från projektets rot.
 
 - `node scripts/test-views.mjs` testar gränssnitt, textindelning, urval och AI-kontroller.
-- `node scripts/train.mjs` hämtar historik, tränar om och skriver testresultat och modell.
+- `node scripts/v5/test.mjs` och `node scripts/v5/test-ranking.mjs` kontrollerar dokumentmodellen och partirankningen.
 - `node scripts/scan.mjs` läser modellen och analyserar upp till 80 nya propositioner, nyast först från innevarande år bakåt till 2000.
 
 RF_CACHE styr katalogen för hämtade dokument. Standard är ../rf-cache.
@@ -82,6 +83,6 @@ resultatunderlag. Ta annars bort en enskild post för att analysera om den.
 
 Den dagliga körningen använder en vanlig Linux-körmiljö i GitHub Actions
 och är avstängd för privata arkiv. Den behöver inga betalda API:er,
-nycklar eller externa AI-tjänster. Endast riksdagens offentliga handlingar
+nycklar eller externa AI-tjänster. Endast riksdagens offentliga handlingar och dokumentuppgifter
 hämtas. Webbplatsen läser resultatfilen från main med en publicerad
 reservkopia. Bevara ändringarna vid nästa publicering från källprojektet.

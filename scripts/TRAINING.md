@@ -1,6 +1,6 @@
 # Träning och källor
 
-Försöken med [flera språkmodeller (v3)](v3/README.md) och [utökad träning på Llama och Gemma (v4)](v4/README.md) redovisas separat. Webbplatsen använder fortfarande v2.
+Försöken med [flera språkmodeller (v3)](v3/README.md) och [utökad träning på Llama och Gemma (v4)](v4/README.md) redovisas separat. [Version 5](v5/README.md) bedömer hela dokument och används på webbplatsen.
 
 ## Upprepa försöket
 

@@ -17,6 +17,7 @@
     { re: /^\/votes$/, tab: 'votes', title: () => `Voteringar ${RF.state.rm}`, run: (ctx) => RF.views.votes(ctx) },
     { re: /^\/matter\/([^/]+)\/([^/]+)$/, tab: 'votes', title: (m) => decodeURIComponent(m[2]), run: (ctx, m) => RF.views.matter(ctx, rmFromSlug(m[1]), decodeURIComponent(m[2])) },
     { re: /^\/vote\/([^/]+)\/([^/]+)$/, tab: 'votes', title: () => 'Votering', run: (ctx, m) => RF.views.vote(ctx, rmFromSlug(m[1]), m[2].toUpperCase()) },
+    { re: /^\/ai$/, tab: 'ai', title: () => 'AI-analys', run: (ctx) => RF.views.ai(ctx) },
     { re: /^\/props$/, tab: 'props', title: () => 'Propositioner', run: (ctx) => RF.views.props(ctx) },
     { re: /^\/prop\/([^/]+)$/, tab: 'props', title: () => 'Proposition', run: (ctx, m) => RF.views.prop(ctx, decodeURIComponent(m[1])) },
     { re: /^\/parties$/, tab: 'parties', title: () => 'Partier & partiledare', run: (ctx) => RF.views.parties(ctx) },
@@ -42,7 +43,7 @@
     const route = routes.find((r) => r.re.test(path));
     document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('active', !!route && a.dataset.tab === route.tab));
     // Pending bills and the About page don't depend on the selected riksmöte.
-    document.querySelector('.rm-select').hidden = !!route && (route.tab === 'props' || route.tab === 'about');
+    document.querySelector('.rm-select').hidden = !!route && (['props', 'ai', 'about'].includes(route.tab));
     updateBanner(route, path, my);
     const ctx = {
       el: app,

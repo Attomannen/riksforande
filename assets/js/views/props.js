@@ -153,6 +153,7 @@
     return null;
   }
 
+  RF.loadScores = loadScores;
   const warning = 'En träff betyder att språkstilen liknar våra AI-exempel. Även äldre propositioner ger träffar. Analysen kan inte avgöra vem som skrev texten eller om AI användes.';
   const source = () => h('a', { href: 'https://github.com/Attomannen/riksforande#språkanalys' }, 'Metod och testresultat');
   function scorePanel(id) {
@@ -160,6 +161,10 @@
     loadScores().then(data => {
       const row = data?.bills[id.toUpperCase()];
       const r = data?.report;
+      if (row && r?.version === 5 && RF.aiPanel) {
+        mount(panel, RF.aiPanel(id.toUpperCase(), row, r));
+        return;
+      }
       mount(panel, h('h2', 'Språkanalys · försök'),
         row ? h('div',
           h('b', fmtNum(row.hits) + ' av ' + fmtNum(row.parts) + ' textavsnitt över gränsvärdet'),
@@ -199,7 +204,7 @@
         h('span.kind-tag', kindLabel(item.kind)),
         h('h3', { style: { flex: 1, minWidth: 0 } }, h('a', { href: `#/prop/${item.dokId}` }, item.title))),
       h('div.meta', h('span', shortRef(item)), h('span', item.dep), h('span', `Inlämnad ${fmtDate(item.date)}`)),
-      item.scan ? h('small.muted', 'Språkanalys · ' + fmtNum(item.scan.parts) + ' avsnitt granskade') : null,
+      item.scan ? h('small.muted', (item.scan.flagged ? 'Stilflagga · ' : 'Språkanalys · ') + fmtNum(item.scan.parts) + ' avsnitt granskade') : null,
       h('div.stage', ui.stepper(stepsFor(item, st), st.step, { compact: true })),
       h('div.prop-facts',
         h('span.row', { style: { gap: '6px' } }, st.key === 'loading' ? h('span.spinner') : null, h('b', st.label)),
@@ -355,7 +360,8 @@
       Object.assign(item, { rm: info.rm, nr: info.bet, title: info.title, date: info.date, dep: info.submittedBy || info.organ, kind: kindOf(info), done: info.state === 'Klar', info });
       await loadBets(item);
     } catch (err) {
-      if (ctx.alive()) mount(el, ui.errorBox(err, () => ctx.reload()));
+      if (ctx.alive()) mount(el, ui.errorBox(err, () => ctx.reload()),
+        /^[A-Z0-9]+$/i.test(dokId) ? scorePanel(dokId) : null);
       return;
     }
     if (!ctx.alive()) return;
@@ -427,7 +433,7 @@
             h('dt', 'Motioner'), h('dd', mots.length),
             h('dt', refs.length > 1 ? 'Betänkanden' : 'Betänkande'), h('dd', refs.length ? refs.map((r) => `${r.rm}:${r.bet}`).join(', ') : 'Inte ännu')),
           signers.length ? h('div', { style: { marginTop: '12px' } },
-            h('small.faint', 'Undertecknad av'),
+            h('small.faint', 'Statsråd enligt riksdagens register'),
             h('ul.roles', signers.map((p) => h('li', p.iid ? h('a', { href: `#/member/${p.iid}` }, p.name) : p.name, p.party && p.party !== '-' ? [' ', ui.partyBadge(p.party)] : null)))) : null),
         h('div.card',
           h('h2', 'Ärendets gång'),

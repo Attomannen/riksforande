@@ -1,0 +1,345 @@
+{
+  "fluent": {
+    "hits": 1,
+    "total": 12
+  },
+  "thresholds": {
+    "passage": 0.3238252930134323,
+    "document": 0.5159263853489445
+  },
+  "calibration": 207,
+  "negative": {
+    "hits": 2,
+    "total": 119
+  },
+  "historical": {
+    "hits": 469,
+    "total": 67499
+  },
+  "legacy": {
+    "hits": 224,
+    "total": 260
+  },
+  "bySource": {
+    "qwen": {
+      "hits": 60,
+      "total": 64
+    },
+    "original": {
+      "hits": 0,
+      "total": 10
+    },
+    "Kolada": {
+      "hits": 41,
+      "total": 41
+    },
+    "Digg": {
+      "hits": 12,
+      "total": 20
+    },
+    "Nynäshamn": {
+      "hits": 0,
+      "total": 1
+    },
+    "Örebro (redigerad)": {
+      "hits": 1,
+      "total": 3
+    },
+    "SOU 2025:12": {
+      "hits": 9,
+      "total": 12
+    },
+    "gemma": {
+      "hits": 60,
+      "total": 60
+    },
+    "llama": {
+      "hits": 41,
+      "total": 49
+    }
+  },
+  "synthetic": {
+    "llama8": {
+      "positive": {
+        "hits": 12,
+        "total": 20
+      },
+      "long": {
+        "hits": 10,
+        "total": 17
+      },
+      "sections": {
+        "hits": 43,
+        "total": 67
+      }
+    },
+    "qwen7": {
+      "positive": {
+        "hits": 10,
+        "total": 16
+      },
+      "long": {
+        "hits": 9,
+        "total": 12
+      },
+      "sections": {
+        "hits": 39,
+        "total": 46
+      }
+    }
+  },
+  "tests": [
+    {
+      "id": "H403106",
+      "family": "llama8",
+      "words": 217,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H503106",
+      "family": "llama8",
+      "words": 228,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H603105",
+      "family": "llama8",
+      "words": 203,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H703105",
+      "family": "llama8",
+      "words": 228,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H803107",
+      "family": "llama8",
+      "words": 199,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H403116",
+      "family": "llama8",
+      "words": 176,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H503115",
+      "family": "llama8",
+      "words": 235,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H603112",
+      "family": "llama8",
+      "words": 229,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H703112",
+      "family": "llama8",
+      "words": 210,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H803120",
+      "family": "llama8",
+      "words": 212,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H403125",
+      "family": "llama8",
+      "words": 238,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H503127",
+      "family": "llama8",
+      "words": 196,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H603126",
+      "family": "llama8",
+      "words": 251,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H703123",
+      "family": "llama8",
+      "words": 216,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H803127",
+      "family": "llama8",
+      "words": 214,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H403134",
+      "family": "llama8",
+      "words": 154,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H503142",
+      "family": "llama8",
+      "words": 194,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H603133",
+      "family": "llama8",
+      "words": 234,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H703131",
+      "family": "llama8",
+      "words": 165,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H803136",
+      "family": "llama8",
+      "words": 227,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H403142",
+      "family": "qwen7",
+      "words": 154,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H503150",
+      "family": "qwen7",
+      "words": 149,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H603141",
+      "family": "qwen7",
+      "words": 191,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H703139",
+      "family": "qwen7",
+      "words": 181,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H803143",
+      "family": "qwen7",
+      "words": 235,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H403151",
+      "family": "qwen7",
+      "words": 216,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H503158",
+      "family": "qwen7",
+      "words": 204,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H603151",
+      "family": "qwen7",
+      "words": 136,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H703149",
+      "family": "qwen7",
+      "words": 226,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H803154",
+      "family": "qwen7",
+      "words": 93,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H403158",
+      "family": "qwen7",
+      "words": 218,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H503166",
+      "family": "qwen7",
+      "words": 204,
+      "flag": false,
+      "localized": false
+    },
+    {
+      "id": "H603159",
+      "family": "qwen7",
+      "words": 206,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H703156",
+      "family": "qwen7",
+      "words": 203,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H803160",
+      "family": "qwen7",
+      "words": 227,
+      "flag": true,
+      "localized": true
+    },
+    {
+      "id": "H403167",
+      "family": "qwen7",
+      "words": 203,
+      "flag": false,
+      "localized": false
+    }
+  ]
+}
