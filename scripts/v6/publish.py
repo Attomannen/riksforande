@@ -31,6 +31,7 @@ def publish(rows,report,version=6):
             words=d['texts'][max(range(n),key=scores.__getitem__)].split()
             excerpt=' '.join(words[:55])+(' …' if len(words)>55 else '')
         docs.append([d['id'],d['date'],d['rm'],d['nr'],d['title'],d['kind'],d['status'],signed,n,hits,excerpt])
+        if version>=8:docs[-1].append(d['signal'])
         if len(docs)%1000==0:print(len(docs),flush=True)
     docs.sort(key=lambda d:(d[1],d[0]),reverse=True)
     assert len(docs)==len({d[0] for d in docs}) and len(docs)>=16428

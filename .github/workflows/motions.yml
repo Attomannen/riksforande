@@ -20,8 +20,8 @@ jobs:
         with:
           node-version: 24
       - run: python scripts/v6/data.py --current
-      - run: python scripts/v7/test.py
-      - run: python scripts/v7/detect.py
+      - run: python scripts/v8/test.py
+      - run: python scripts/v8/classifier.py
       - run: node scripts/v6/test.mjs
       - run: |
           git add assets/motions.json

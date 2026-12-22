@@ -1,0 +1,118 @@
+{
+  "local": 0.419352130316705,
+  "passage": 0.34706202806018305,
+  "document": -0.03398747723585194,
+  "threshold": 0.5,
+  "trainingAI": 1946,
+  "trainingHuman": 13207,
+  "calibration": {
+    "hits": 18,
+    "total": 2039
+  },
+  "drafts": {
+    "llama8": {
+      "generated": 720,
+      "usable": 701,
+      "held": 162,
+      "hits": 148,
+      "total": 155,
+      "v7": 24,
+      "mixed": 123,
+      "mixedV7": 18
+    },
+    "qwen7": {
+      "generated": 720,
+      "usable": 657,
+      "held": 130,
+      "hits": 110,
+      "total": 118,
+      "v7": 9,
+      "mixed": 93,
+      "mixedV7": 8
+    },
+    "llama3": {
+      "generated": 720,
+      "usable": 710,
+      "held": 138,
+      "hits": 134,
+      "total": 137,
+      "v7": 19,
+      "mixed": 112,
+      "mixedV7": 17
+    },
+    "nemo12": {
+      "generated": 360,
+      "usable": 360,
+      "held": 72,
+      "hits": 72,
+      "total": 72,
+      "v7": 7,
+      "mixed": 59,
+      "mixedV7": 7
+    }
+  },
+  "ai": {
+    "hits": 601,
+    "total": 657
+  },
+  "human": {
+    "hits": 1,
+    "total": 699
+  },
+  "mixed": {
+    "hits": 601,
+    "total": 657
+  },
+  "historical": {
+    "2014": {
+      "hits": 11,
+      "total": 2904
+    },
+    "2015": {
+      "hits": 19,
+      "total": 3280
+    },
+    "2016": {
+      "hits": 18,
+      "total": 3628
+    },
+    "2017": {
+      "hits": 22,
+      "total": 4096
+    },
+    "2019": {
+      "hits": 35,
+      "total": 3555
+    },
+    "2021": {
+      "hits": 36,
+      "total": 4623
+    }
+  },
+  "clean": {
+    "2014": {
+      "hits": 10,
+      "total": 2356
+    },
+    "2015": {
+      "hits": 15,
+      "total": 2463
+    },
+    "2016": {
+      "hits": 12,
+      "total": 2462
+    },
+    "2017": {
+      "hits": 13,
+      "total": 2349
+    },
+    "2019": {
+      "hits": 13,
+      "total": 1394
+    },
+    "2021": {
+      "hits": 11,
+      "total": 2323
+    }
+  }
+}

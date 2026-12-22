@@ -21,12 +21,13 @@ assert.equal(all.members[3].rank,null);
 assert.equal(RF.motionRanking(example,people,true).parties.find(x=>x.id==='M').hits,1);
 assert.equal(RF.motionRanking(example,people,false,true).members[0].hits,1);
 const {docs,people:roster,report,version}=JSON.parse(readFileSync('assets/motions.json'));
-assert.equal(version,7);
-assert.deepEqual(report,JSON.parse(readFileSync('scripts/v7/evaluation.json')));
+assert.equal(version,8);
+assert.deepEqual(report,JSON.parse(readFileSync('scripts/v8/evaluation.json')));
 assert.equal(new Set(docs.map(x=>x[0])).size,docs.length);
 assert.ok(docs.length>=16428);
-const rows=docs.map(([id,date,rm,nr,title,kind,status,signers,parts,hits,excerpt])=>{
+const rows=docs.map(([id,date,rm,nr,title,kind,status,signers,parts,hits,excerpt,signal])=>{
   assert.ok(date>='2022-01-01' && /^[A-Z0-9]+$/.test(id));
+  assert.ok(hits ? ['both','passage','document'].includes(signal) : signal==='');
   assert.ok(hits<=1&&parts>=hits&&hits>=0&&Boolean(hits)===Boolean(excerpt));
   assert.equal(new Set(signers.map(([iid])=>iid)).size,signers.length);
   assert.ok(signers.every(([iid])=>roster[iid]));
