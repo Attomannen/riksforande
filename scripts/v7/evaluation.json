@@ -1,0 +1,103 @@
+{
+  "config": {
+    "ngram": 2,
+    "C": 10,
+    "min_df": 1,
+    "binary": true
+  },
+  "threshold": 0.7205535168657811,
+  "training": 25774,
+  "generated": {
+    "llama3": 77,
+    "llama8": 76,
+    "qwen7": 69
+  },
+  "calibration": {
+    "hits": 17,
+    "total": 2039
+  },
+  "ai": {
+    "hits": 603,
+    "total": 657
+  },
+  "human": {
+    "hits": 1,
+    "total": 699
+  },
+  "historical": {
+    "2016": {
+      "hits": 14,
+      "total": 3628
+    },
+    "2017": {
+      "hits": 21,
+      "total": 4096
+    },
+    "2019": {
+      "hits": 32,
+      "total": 3555
+    },
+    "2021": {
+      "hits": 35,
+      "total": 4623
+    }
+  },
+  "clean": {
+    "2016": {
+      "hits": 10,
+      "total": 2553
+    },
+    "2017": {
+      "hits": 12,
+      "total": 2463
+    },
+    "2019": {
+      "hits": 12,
+      "total": 1463
+    },
+    "2021": {
+      "hits": 13,
+      "total": 2412
+    }
+  },
+  "drafts": {
+    "llama3": {
+      "v6": {
+        "hits": 0,
+        "total": 20
+      },
+      "v7": {
+        "hits": 5,
+        "total": 20
+      }
+    },
+    "llama8": {
+      "v6": {
+        "hits": 1,
+        "total": 20
+      },
+      "v7": {
+        "hits": 5,
+        "total": 20
+      }
+    },
+    "qwen7": {
+      "v6": {
+        "hits": 0,
+        "total": 17
+      },
+      "v7": {
+        "hits": 4,
+        "total": 17
+      }
+    }
+  },
+  "mixed": {
+    "hits": 603,
+    "total": 657
+  },
+  "mixedV6": {
+    "hits": 603,
+    "total": 657
+  }
+}

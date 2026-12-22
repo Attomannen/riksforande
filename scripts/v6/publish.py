@@ -16,7 +16,7 @@ def roster():
             people[p['intressent_id']]=[p['tilltalsnamn']+' '+p['efternamn'],p['parti'] or '-']
     return people
 
-def publish(rows,report):
+def publish(rows,report,version=6):
     people=roster()
     docs=[]
     for d,scores in rows:
@@ -35,7 +35,7 @@ def publish(rows,report):
     docs.sort(key=lambda d:(d[1],d[0]),reverse=True)
     assert len(docs)==len({d[0] for d in docs}) and len(docs)>=16428
     assert all(not d[8] or d[7] for d in docs)
-    data=dict(version=6,report=report,people=people,docs=docs)
+    data=dict(version=version,report=report,people=people,docs=docs)
     path=Path('assets/motions.json')
     path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8')
     print(len(docs),len(people),sum(bool(d[9]) for d in docs),path.stat().st_size)

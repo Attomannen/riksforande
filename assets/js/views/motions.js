@@ -43,7 +43,7 @@
     for(const url of urls){
       try{
         const res=await fetch(url,{signal:AbortSignal.timeout(15000)});
-        if(res.ok){const a=await res.json();if(a.version===6&&a.docs?.length)return a;}
+        if(res.ok){const a=await res.json();if(a.version===7&&a.docs?.length)return a;}
       }catch{ /* Try the published snapshot. */ }
     }
     throw Error('Motionerna kunde inte hämtas.');
@@ -52,11 +52,12 @@
   const result=r=>fmtNum(r.hits)+' av '+fmtNum(r.total)+' ('+percent(r.hits,r.total)+')';
   function method(r){
     return h('details.ai-method',h('summary','Så räknar vi · testresultat och källor'),
-      h('p','V6 granskar stycken med minst 30 ord. Vi försöker ta bort tabeller, rubriker, underskrifter och standardiserade yrkanden. Ett stycke över gränsen ger hela motionen en stilflagga. Långa motioner har fler chanser att få träff. Även citat och återanvända texter kan ge utslag.'),
+      h('p','V7 granskar stycken med minst 30 ord. Vi försöker ta bort tabeller, rubriker, underskrifter och standardiserade yrkanden. V7 behåller V6:s träffar och väger dessutom samman de två starkaste skilda signalerna i en modell tränad med bland annat Llama och Qwen. En stilflagga gäller hela motionen. Långa motioner har fler chanser att få träff. Även citat och återanvända texter kan ge utslag.'),
       h('p','Modellen hittade '+result(r.ai)+' genererade teststycken. Den flaggade också '+result(r.human)+' människoskrivna teststycken och '+result(r.clean[2021])+' hela motioner från 2021. I det separata provet från 2019 flaggades '+result(r.clean[2019])+' motioner. Det finns inget facit för hur många moderna motioner som fått AI-stöd.'),
+      h('p','När ett genererat stycke lades till en äldre motion fick '+result(r.mixed)+' motioner en flagga. I ett separat test med korta utkast på 20 titlar per modell flaggades '+result(r.drafts.llama8.v7)+' bedömbara utkast från Llama 8B, '+result(r.drafts.qwen7.v7)+' från Qwen 7B och '+result(r.drafts.llama3.v7)+' från Llama 3B. Tre utkast var för korta för att bedömas.'),
       h('p','Varje bedömbar motion räknas en gång per undertecknare och en gång per företrätt parti. Partiet hämtas från motionen. Samma motion kan ingå i flera partiers statistik. Välj första namnet för att bara räkna den först registrerade undertecknaren.'),
       h('p','Platser delas vid lika resultat. Utan bedömbara motioner får man ingen placering. Små underlag ger osäkra andelar. Ledamöter och ersättare med kammaruppdrag sedan 2022 visas även utan egna motioner.'),
-      h('p','Bygger på ',link('https://doi.org/10.5281/zenodo.20611280','Suvanto m.fl. (2026), Chalmers och Edinburgh Napier University'),', CC BY 4.0, och ',link('https://data.riksdagen.se/dataset/katalog/dataset-dokument.html','riksdagens öppna data'),'. Riksförande har tränat en egen modell. ',link('https://github.com/Attomannen/riksforande/tree/main/scripts/v6','Metod och begränsningar ↗')));
+      h('p','Bygger på ',link('https://doi.org/10.5281/zenodo.20611280','Suvanto m.fl. (2026), Chalmers och Edinburgh Napier University'),', CC BY 4.0, och ',link('https://data.riksdagen.se/dataset/katalog/dataset-dokument.html','riksdagens öppna data'),'. Riksförande har tränat en egen modell. ',link('https://github.com/Attomannen/riksforande/tree/main/scripts/v7','Metod och begränsningar ↗')));
   }
   RF.views.motions=async ctx=>{
     mount(ctx.el,RF.aiNav('motions'),ui.loading('Hämtar motioner och undertecknare…'));
@@ -89,7 +90,7 @@
         h('h3',link('https://data.riksdagen.se/dokument/'+d.id+'.html',d.title||'Motion '+d.nr)),
         d.signers.length?h('div.row','Första namn',signer(d.signers[0])):null,
         d.signers.length>1?h('details.ai-method',h('summary','Övriga undertecknare ('+(d.signers.length-1)+')'),h('div.row',d.signers.slice(1).map(signer))):null,
-        d.hits?h('details.ai-method',h('summary','Granska träff · '+d.hits+' av '+d.parts+' stycken'),h('blockquote.ai-text',d.excerpt),h('small.muted','Utdrag ur stycket med högst värde. Kontrollera sammanhanget i originalet.')):null,
+        d.hits?h('details.ai-method',h('summary','Granska träff · '+d.parts+' analyserade stycken'),h('blockquote.ai-text',d.excerpt),h('small.muted','Utdrag ur det stycke som bidrog mest till flaggan. Kontrollera sammanhanget i originalet.')):null,
         h('div.ai-links',link('https://data.riksdagen.se/dokumentstatus/'+d.id+'.json','Dokumentuppgifter ↗')));
     }
     function drawList(){
@@ -149,13 +150,13 @@
     const memberSection=h('section.card.ai-board',h('div.row',h('h2','Ledamöter'),h('span.spacer'),mpSearch),
       h('p.muted','Även medundertecknare ingår om du väljer alla namn. Vid få motioner kan en enda träff ge hög andel.'),header('Ledamot'),members);
     mount(ctx.el,RF.aiNav('motions'),h('div.page-head',h('div',h('h1','AI-analys av motioner'),
-      h('p','Från januari 2022 till '+fmtDate(docs[0].date)+' · experimentell modell V6'))),
+      h('p','Från januari 2022 till '+fmtDate(docs[0].date)+' · experimentell modell V7'))),
       h('div.filters',year,role,sort,
         h('button.btn.small',{onclick:()=>mpSearch.scrollIntoView({block:'center'})},'Ledamöter ↓'),
         h('button.btn.small',{onclick:()=>selection.scrollIntoView({block:'center'})},'Motioner ↓')),focused,
       h('section.card.ai-summary',stats,coverage,
         h('p','En stilflagga visar likhet med genererade exempel. Underskrifter visar vilka som står bakom förslaget. De avslöjar inte vem som skrev texten eller om AI användes.'),
-        h('p.muted','Test · '+result(data.report.ai)+' genererade stycken upptäcktes. '+result(data.report.clean[2021])+' äldre motioner fick en falsk flagga.'),method(data.report)),
+        h('p.muted','Test · '+result(data.report.ai)+' genererade stycken från Chalmers upptäcktes. Av 57 bedömbara Llama- och Qwen-utkast flaggades 14. '+result(data.report.clean[2021])+' äldre motioner fick en falsk flagga.'),method(data.report)),
       h('section.card.ai-board',h('h2','Partier'),h('p.muted','Välj en rad för att granska motionerna. En gemensam motion räknas en gång per parti.'),header('Parti'),board),
       memberSection,
       h('section.section',h('h2','Motioner',count),selection,h('div.filters.motion-filters',search,mode),list));

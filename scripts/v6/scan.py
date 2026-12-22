@@ -8,7 +8,7 @@ model=json.loads(gzip.decompress((root/'model.json.gz').read_bytes()))
 report=json.loads((root/'evaluation.json').read_text())
 assert model['threshold']==report['threshold'] and model['config']==report['config']
 
-def score(text):
+def score(text, model=model):
     words=re.findall(r'(?u)\b\w+\b'," ".join(tokens(text)).casefold())
     counts=Counter(words)
     for n in range(2,model['config']['ngram']+1):
