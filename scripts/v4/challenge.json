@@ -1,0 +1,38 @@
+{
+  "v3": {
+    "hits": 1,
+    "total": 12,
+    "flags": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "v4": {
+    "hits": 1,
+    "total": 12,
+    "flags": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  }
+}

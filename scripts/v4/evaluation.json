@@ -1,0 +1,110 @@
+{
+  "training": {
+    "historical": 19895,
+    "qwen": 374,
+    "original": 32,
+    "Kolada": 83,
+    "gemma": 436,
+    "llama": 696
+  },
+  "quantile": 0.995,
+  "threshold": 0.2902564303110979,
+  "previousTest": {
+    "bySource": {
+      "Digg": {
+        "hits": 12,
+        "total": 20
+      },
+      "Kolada": {
+        "hits": 41,
+        "total": 41
+      },
+      "Nynäshamn": {
+        "hits": 0,
+        "total": 1
+      },
+      "SOU 2025:12": {
+        "hits": 9,
+        "total": 12
+      },
+      "gemma": {
+        "hits": 60,
+        "total": 60
+      },
+      "llama": {
+        "hits": 39,
+        "total": 49
+      },
+      "original": {
+        "hits": 0,
+        "total": 10
+      },
+      "qwen": {
+        "hits": 59,
+        "total": 64
+      },
+      "Örebro (redigerad)": {
+        "hits": 1,
+        "total": 3
+      }
+    },
+    "ai": {
+      "hits": 221,
+      "total": 260
+    },
+    "originalBenchmark": {
+      "hits": 122,
+      "total": 151
+    },
+    "newModels": {
+      "hits": 99,
+      "total": 109
+    },
+    "liquidStress": {
+      "hits": 39,
+      "total": 43
+    },
+    "historical": {
+      "hits": 122,
+      "total": 23571,
+      "bills": 48,
+      "flaggedBills": 28
+    },
+    "fresh": {
+      "hits": 355,
+      "total": 52813,
+      "bills": 64,
+      "flaggedBills": 51
+    },
+    "auc": 0.985457521139079
+  },
+  "independent": {
+    "historical": {
+      "total": 21628,
+      "hits": 109,
+      "documents": 48,
+      "flagged": 32
+    },
+    "llama3": {
+      "total": 47,
+      "hits": 36,
+      "documents": 45,
+      "flagged": 34
+    }
+  },
+  "independentV3": {
+    "historical": {
+      "total": 21628,
+      "hits": 208,
+      "documents": 48,
+      "flagged": 38
+    },
+    "llama3": {
+      "total": 47,
+      "hits": 34,
+      "documents": 45,
+      "flagged": 33
+    }
+  },
+  "pythonThreshold": 0.29025642614861075
+}
