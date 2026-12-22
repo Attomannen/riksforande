@@ -515,3 +515,15 @@ button.ai-line[aria-pressed=true] { box-shadow: inset 3px 0 var(--focus); }
   .ai-stats small { font-size: .77rem; }
   .ai-stats strong { font-size: 1.15rem; }
 }
+
+.motion-nav { margin: 0 0 18px; }
+.motion-nav a { text-decoration: none; }
+.motion-focus { margin: 0 0 12px; padding: 12px; background: var(--surface-2); border-radius: var(--radius); }
+.motion-row > .row { text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.motion-filters { position: static; margin-top: 12px; }
+.ai-board .stack > .motion-row + .motion-row { margin-top: 0; }
+.ai-board input { max-width: 100%; }
+@media (max-width: 530px) {
+  .motion-nav .btn { font-size: .82rem; padding: 6px 8px; }
+  .motion-row { font-size: .79rem; }
+}

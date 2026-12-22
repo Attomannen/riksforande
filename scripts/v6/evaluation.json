@@ -1,0 +1,48 @@
+{
+  "config": {
+    "extra": 14396,
+    "ngram": 2,
+    "C": 10,
+    "min_df": 1,
+    "binary": true
+  },
+  "training": 11208,
+  "validation": 1374,
+  "threshold": 0.32608925961202573,
+  "calibration": {
+    "hits": 16,
+    "total": 2039
+  },
+  "validationAI": {
+    "hits": 600,
+    "total": 657
+  },
+  "ai": {
+    "hits": 603,
+    "total": 657
+  },
+  "human": {
+    "hits": 1,
+    "total": 699
+  },
+  "historical": {
+    "2019": {
+      "hits": 30,
+      "total": 3555
+    },
+    "2021": {
+      "hits": 34,
+      "total": 4623
+    }
+  },
+  "clean": {
+    "2019": {
+      "hits": 11,
+      "total": 1463
+    },
+    "2021": {
+      "hits": 13,
+      "total": 2412
+    }
+  }
+}

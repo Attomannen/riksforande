@@ -1,0 +1,31 @@
+name: Uppdatera motionsanalys
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '38 5 * * 1'
+permissions:
+  contents: write
+concurrency: style-analysis
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python scripts/v6/data.py --current
+      - run: python scripts/v6/scan.py
+      - run: node scripts/v6/test.mjs
+      - run: |
+          git add assets/motions.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Uppdatera motionsanalys'
+          git push

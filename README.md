@@ -8,6 +8,10 @@ Data från [Riksdagens öppna data](https://data.riksdagen.se/). Tjänsten är i
 
 ## Språkanalys
 
+[Motioner · partier och ledamöter](https://antonbroman.com/riksforande/#/ai/motioner) visar motioner från 1 januari 2022. Jämför antalet eller andelen stilflaggor, filtrera på år och växla mellan första namn och samtliga undertecknare. En träff fastställer inte författarskap eller AI-användning. [Metod och test för V6](scripts/v6/README.md) beskriver hur Riksförande använder material från Chalmers och Edinburgh Napier University. Den separata veckokörningen kräver inga betalda tjänster.
+
+### Propositioner
+
 På fliken [AI-analys](https://antonbroman.com/riksforande/#/ai) visas analyserade propositioner från 2023 och framåt. Uppgifter för tidigare år finns på respektive ärendesida när analysen är klar. Fliken använder ett separat urval av riksmöten och visar vilket datumintervall som finns i arkivet.
 
 V5 jämför tre intilliggande textavsnitt om 60 ord. En stilflagga betyder att minst ett sådant textparti passerar dokumentgränsen. Även bilagor och citerade texter kan ge utslag. [Metod, begränsningar och testresultat för v5](scripts/v5/README.md).

@@ -43,6 +43,7 @@
           h('div.muted', [p.status, p.valkrets, p.born ? `född ${p.born}` : null].filter(Boolean).join(' · ')),
           rolesBlock(p),
           h('div.row', { style: { marginTop: '12px' } },
+            h('a.btn.small', {href:'#/ai/motioner?iid='+p.iid}, 'AI-analys av motioner'),
             h('a.btn.small', { href: RF.memberUrl(p.iid), target: '_blank', rel: 'noopener' }, 'Profil på riksdagen.se ↗'),
             p.email ? h('a.btn.small', { href: `mailto:${p.email}` }, p.email) : null,
             (p.web || []).slice(0, 2).map((w) => h('a.btn.small', { href: /^https?:/.test(w) ? w : 'https://' + w, target: '_blank', rel: 'noopener' }, 'Webbplats ↗'))))),

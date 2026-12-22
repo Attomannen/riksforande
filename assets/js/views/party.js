@@ -170,6 +170,7 @@
             comp.live ? `${seatCount} mandat i riksdagen i dag` : `${seatCount} mandat vid slutet av riksmötet ${rm}`))),
         h('div.chips', PARTY_ORDER.filter((p) => p !== party).map((p) => h('a', { href: `#/party/${p}`, 'aria-label': partyInfo(p).name }, ui.partyBadge(p))))),
 
+      h('a.btn.small', {href:'#/ai/motioner?parti='+party}, 'AI-analys av motioner'),
       h('section',
         h('h2', party === 'MP' ? 'Språkrör' : comp.live ? 'Partiledare' : `Partiledare under ${rm}`),
         L.leaders.length ? h('div.leaders', leaderBlocks.map((b) => b.card)) : ui.empty('Ingen partiledare finns angiven i riksdagens öppna data för den här perioden.'),

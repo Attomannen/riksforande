@@ -17,6 +17,7 @@
     { re: /^\/votes$/, tab: 'votes', title: () => `Voteringar ${RF.state.rm}`, run: (ctx) => RF.views.votes(ctx) },
     { re: /^\/matter\/([^/]+)\/([^/]+)$/, tab: 'votes', title: (m) => decodeURIComponent(m[2]), run: (ctx, m) => RF.views.matter(ctx, rmFromSlug(m[1]), decodeURIComponent(m[2])) },
     { re: /^\/vote\/([^/]+)\/([^/]+)$/, tab: 'votes', title: () => 'Votering', run: (ctx, m) => RF.views.vote(ctx, rmFromSlug(m[1]), m[2].toUpperCase()) },
+    { re: /^\/ai\/motioner$/, tab: 'ai', title: () => 'AI-analys av motioner', run: (ctx) => RF.views.motions(ctx) },
     { re: /^\/ai$/, tab: 'ai', title: () => 'AI-analys', run: (ctx) => RF.views.ai(ctx) },
     { re: /^\/props$/, tab: 'props', title: () => 'Propositioner', run: (ctx) => RF.views.props(ctx) },
     { re: /^\/prop\/([^/]+)$/, tab: 'props', title: () => 'Proposition', run: (ctx, m) => RF.views.prop(ctx, decodeURIComponent(m[1])) },

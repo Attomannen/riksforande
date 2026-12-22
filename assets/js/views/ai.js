@@ -62,7 +62,7 @@
     const data=await RF.loadScores();
     if(!ctx.alive())return;
     if(data?.report?.version!==5){
-      mount(ctx.el,h('section.card',h('h1','AI-analys'),h('p','Dokumentanalysen kunde inte hämtas.'),h('button.btn',{onclick:ctx.reload},'Försök igen')));
+      mount(ctx.el,RF.aiNav('props'),h('section.card',h('h1','AI-analys'),h('p','Dokumentanalysen kunde inte hämtas.'),h('button.btn',{onclick:ctx.reload},'Försök igen')));
       return;
     }
     const bills=Object.entries(data.bills).map(([id,b])=>({...b,id})).filter(b=>b.submitted>='2023-01-01')
@@ -117,7 +117,7 @@
     filter.addEventListener('change',draw);
     status.addEventListener('change',drawList);
     search.addEventListener('input',drawList);
-    mount(ctx.el,h('div.page-head',h('div',h('h1','AI-analys'),h('p',bills.length ? 'Analyserade propositioner · '+fmtDate(bills.at(-1).submitted)+' – '+fmtDate(bills[0].submitted) : 'Ingen analys tillgänglig')),year),
+    mount(ctx.el,RF.aiNav('props'),h('div.page-head',h('div',h('h1','AI-analys'),h('p',bills.length ? 'Analyserade propositioner · '+fmtDate(bills.at(-1).submitted)+' – '+fmtDate(bills[0].submitted) : 'Ingen analys tillgänglig')),year),
       h('section.card.ai-summary',stats,h('p',limit),testNote(data.report),method(data.report)),board,legend,
       h('section.section',h('h2','Propositioner',count),h('div.filters',search,filter,status),results));
     draw();
