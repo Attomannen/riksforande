@@ -1,5 +1,7 @@
 # Träning och källor
 
+[Försök med flera språkmodeller (v3)](v3/README.md) redovisas separat. Webbplatsen använder fortfarande v2.
+
 ## Upprepa försöket
 
 Kör från projektets rot med Node.js 24. Träningsmaterial, vektorer för

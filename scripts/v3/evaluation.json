@@ -1,0 +1,148 @@
+{
+  "training": {
+    "historical": 9896,
+    "qwen": 374,
+    "original": 32,
+    "Kolada": 83,
+    "gemma": 174
+  },
+  "threshold": -0.11633925389612809,
+  "before": {
+    "bySource": {
+      "Digg": {
+        "hits": 4,
+        "total": 20
+      },
+      "Kolada": {
+        "hits": 28,
+        "total": 41
+      },
+      "Nynäshamn": {
+        "hits": 0,
+        "total": 1
+      },
+      "SOU 2025:12": {
+        "hits": 3,
+        "total": 12
+      },
+      "gemma": {
+        "hits": 18,
+        "total": 60
+      },
+      "llama": {
+        "hits": 9,
+        "total": 49
+      },
+      "original": {
+        "hits": 5,
+        "total": 10
+      },
+      "qwen": {
+        "hits": 43,
+        "total": 64
+      },
+      "Örebro (redigerad)": {
+        "hits": 1,
+        "total": 3
+      }
+    },
+    "ai": {
+      "hits": 111,
+      "total": 260
+    },
+    "originalBenchmark": {
+      "hits": 84,
+      "total": 151
+    },
+    "newModels": {
+      "hits": 27,
+      "total": 109
+    },
+    "liquidStress": {
+      "hits": 16,
+      "total": 43
+    },
+    "historical": {
+      "hits": 188,
+      "total": 23571,
+      "bills": 48,
+      "flaggedBills": 29
+    },
+    "fresh": {
+      "hits": 693,
+      "total": 52813,
+      "bills": 64,
+      "flaggedBills": 48
+    },
+    "auc": 0.93255875048544
+  },
+  "after": {
+    "bySource": {
+      "Digg": {
+        "hits": 9,
+        "total": 20
+      },
+      "Kolada": {
+        "hits": 41,
+        "total": 41
+      },
+      "Nynäshamn": {
+        "hits": 0,
+        "total": 1
+      },
+      "SOU 2025:12": {
+        "hits": 9,
+        "total": 12
+      },
+      "gemma": {
+        "hits": 60,
+        "total": 60
+      },
+      "llama": {
+        "hits": 21,
+        "total": 49
+      },
+      "original": {
+        "hits": 0,
+        "total": 10
+      },
+      "qwen": {
+        "hits": 59,
+        "total": 64
+      },
+      "Örebro (redigerad)": {
+        "hits": 1,
+        "total": 3
+      }
+    },
+    "ai": {
+      "hits": 200,
+      "total": 260
+    },
+    "originalBenchmark": {
+      "hits": 119,
+      "total": 151
+    },
+    "newModels": {
+      "hits": 81,
+      "total": 109
+    },
+    "liquidStress": {
+      "hits": 26,
+      "total": 43
+    },
+    "historical": {
+      "hits": 171,
+      "total": 23571,
+      "bills": 48,
+      "flaggedBills": 34
+    },
+    "fresh": {
+      "hits": 567,
+      "total": 52813,
+      "bills": 64,
+      "flaggedBills": 53
+    },
+    "auc": 0.9723168626375958
+  }
+}
